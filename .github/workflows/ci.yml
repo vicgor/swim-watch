@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest # linters don't need macOS; avoids the macOS runner queue
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install pinned SwiftFormat and SwiftLint
         run: |
           curl -sSL -o /tmp/sf.zip \
@@ -42,7 +42,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: mxcl/xcodebuild@v3
         with:
           xcode: ${{ env.XCODE_RANGE }}
@@ -67,7 +67,7 @@ jobs:
           - platform: iOS
             scheme: SwimPhone
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: brew install xcodegen && xcodegen generate
       - uses: mxcl/xcodebuild@v3
         with:
