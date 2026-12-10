@@ -14,7 +14,7 @@ struct SwimWatchApp: App {
         .backgroundTask(.appRefresh(RefreshID.sync)) {
             await background.handleRefresh()
         }
-        .backgroundTask(.appRefresh) {
+        .backgroundTask(.appRefresh) { _ in
             // Unknown identifiers: just keep the refresh chain alive.
             await background.handleRefresh()
         }
