@@ -15,6 +15,7 @@ permissions:
 
 env:
   XCODE_RANGE: "^27"
+  SWIFTFORMAT_VERSION: "0.64.8"
 
 jobs:
   lint:
@@ -23,8 +24,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: brew install swiftlint swiftformat
-      - run: swiftformat --lint .
+      - name: Install SwiftFormat (pinned)
+        run: |
+          curl -sSL -o /tmp/swiftformat.zip \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
+          unzip -q -o /tmp/swiftformat.zip -d /tmp/swiftformat
+          chmod +x /tmp/swiftformat/swiftformat
+      - run: brew install swiftlint
+      - run: /tmp/swiftformat/swiftformat --lint .
       - run: swiftlint --strict --reporter github-actions-logging
 
   packages:

@@ -1,3 +1,4 @@
+--minversion 0.64.8
 --swiftversion 6.0
 --exclude Packages/SwimCore/.build,DerivedData,build
 --maxwidth 140
