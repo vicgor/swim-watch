@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(swift test:*)", "Bash(swift build:*)", "Bash(xcodegen generate)",
+      "Bash(xcodebuild -list:*)", "Bash(xcodebuild test:*)", "Bash(xcodebuild build:*)",
+      "Bash(./scripts/lint.sh)", "Bash(swiftformat:*)", "Bash(git status)", "Bash(git diff:*)",
+      "Bash(gh pr view:*)", "Bash(gh run view:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)", "Bash(git push origin main)", "Bash(rm -rf:*)",
+      "Read(**/*.p8)", "Read(**/*.p12)", "Read(Apps/Config/Signing.xcconfig)"
+    ]
+  }
+}

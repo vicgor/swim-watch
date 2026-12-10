@@ -1,0 +1,6 @@
+--swiftversion 6.0
+--exclude Packages/SwimCore/.build,DerivedData,build
+--maxwidth 140
+--wraparguments preserve
+--wrapcollections preserve
+--disable wrapMultilineStatementBraces,redundantReturn,trailingCommas,redundantSelf,docComments,blankLinesAfterGuardStatements,preferSwiftTesting,redundantMemberwiseInit

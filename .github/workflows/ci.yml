@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  XCODE_RANGE: "^27"
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install swiftlint swiftformat
+      - run: swiftformat --lint .
+      - run: swiftlint --strict --reporter github-actions-logging
+
+  packages:
+    name: Packages (macOS)
+    runs-on: xcode-27
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mxcl/xcodebuild@v3
+        with:
+          xcode: ${{ env.XCODE_RANGE }}
+          platform: macOS
+          working-directory: Packages/SwimCore
+          scheme: SwimCore-Package
+          action: test
+          code-coverage: true
+          sanitizer: thread
+
+  apps:
+    name: Build & test (${{ matrix.platform }})
+    needs: [lint]
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: watchOS
+            scheme: SwimWatch
+          - platform: iOS
+            scheme: SwimPhone
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - uses: mxcl/xcodebuild@v3
+        with:
+          xcode: ${{ env.XCODE_RANGE }}
+          platform: ${{ matrix.platform }}
+          scheme: ${{ matrix.scheme }}
+          action: test
+          code-coverage: true
+          warnings-as-errors: true
+          code-sign-identity: "-"

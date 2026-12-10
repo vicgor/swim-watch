@@ -1,0 +1,17 @@
+included:
+  - Apps
+  - Packages/SwimCore/Sources
+  - Packages/SwimCore/Tests
+excluded:
+  - Packages/SwimCore/.build
+disabled_rules:
+  - todo
+  - trailing_comma
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+line_length:
+  warning: 140
+  error: 200
+identifier_name:
+  excluded: [id, url, now]

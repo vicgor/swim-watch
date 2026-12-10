@@ -1,0 +1,46 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 3 * * 1" # weekly, Monday 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest-runner:
+    name: Latest runner (${{ matrix.platform }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: watchOS
+            scheme: SwimWatch
+          - platform: iOS
+            scheme: SwimPhone
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - uses: mxcl/xcodebuild@v3
+        with:
+          platform: ${{ matrix.platform }}
+          scheme: ${{ matrix.scheme }}
+          action: test
+          code-sign-identity: "-"
+
+  newest-xcode:
+    name: Newest Xcode (watchOS, allowed to fail)
+    runs-on: xcode-27
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen && xcodegen generate
+      - uses: mxcl/xcodebuild@v3
+        with:
+          xcode: ">=27.2"
+          platform: watchOS
+          scheme: SwimWatch
+          action: test
+          code-sign-identity: "-"

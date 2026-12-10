@@ -1,0 +1,98 @@
+name: SwimWatch
+options:
+  bundleIdPrefix: com.vicgor
+  deploymentTarget:
+    watchOS: "11.0"
+    iOS: "18.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Apps/Config/Debug.xcconfig
+  Release: Apps/Config/Release.xcconfig
+packages:
+  SwimCore:
+    path: Packages/SwimCore
+targets:
+  SwimWatch:
+    type: application
+    platform: watchOS
+    sources: [Apps/WatchApp]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vicgor.swimwatch.watchkitapp
+        PRODUCT_NAME: SwimWatch
+        INFOPLIST_KEY_CFBundleDisplayName: SwimWatch
+    info:
+      path: Apps/WatchApp/Info.plist
+      properties:
+        CFBundleDisplayName: SwimWatch
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.vicgor.swimwatch
+        WKBackgroundModes: [workout-processing]
+        NSHealthShareUsageDescription: Reads workouts to show your swim history.
+        NSHealthUpdateUsageDescription: Saves pool swim workouts to Health.
+        NSMotionUsageDescription: Records wrist motion to analyse stroke technique.
+    entitlements:
+      path: Apps/WatchApp/SwimWatch.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.vicgor.swimwatch]
+        com.apple.developer.healthkit: true
+    dependencies:
+      - package: SwimCore
+        product: Features
+      - target: SwimWatchWidgets
+  SwimWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources: [Apps/WatchWidgets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vicgor.swimwatch.watchkitapp.widgets
+    info:
+      path: Apps/WatchWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: SwimWatch Widgets
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Apps/WatchWidgets/SwimWatchWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.vicgor.swimwatch]
+    dependencies:
+      - package: SwimCore
+        product: SharedSnapshot
+  SwimPhone:
+    type: application
+    platform: iOS
+    sources: [Apps/PhoneApp]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vicgor.swimwatch
+        PRODUCT_NAME: SwimWatch
+    info:
+      path: Apps/PhoneApp/Info.plist
+      properties:
+        CFBundleDisplayName: SwimWatch
+        UILaunchScreen: {}
+    dependencies:
+      - package: SwimCore
+        product: Features
+      - target: SwimWatch
+schemes:
+  SwimWatch:
+    build:
+      targets:
+        SwimWatch: all
+        SwimWatchWidgets: all
+    test:
+      gatherCoverageData: true
+      targets:
+        - package: SwimCore/AppServicesTests
+        - package: SwimCore/FeaturesTests
+  SwimPhone:
+    build:
+      targets:
+        SwimPhone: all
+    test:
+      gatherCoverageData: true
+      targets:
+        - package: SwimCore/FeaturesTests
