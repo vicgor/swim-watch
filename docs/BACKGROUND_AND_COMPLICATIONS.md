@@ -4,7 +4,8 @@
 | ID | Trigger | Work | Max duration | Reschedule |
 |---|---|---|---|---|
 | `sync` | `.appRefresh("sync")` | drain upload queue, rebuild snapshot | 8 s | +30 min |
-| (catch-all) | `.appRefresh` | reschedule only | <1 s | +30 min |
+
+Note: the identifier-less `.appRefresh` catch-all is deprecated in the watchOS 27 SDK; always schedule with an identifier.
 
 ## Widget kinds
 | Kind | Families | Reload policy | Reloaded by |

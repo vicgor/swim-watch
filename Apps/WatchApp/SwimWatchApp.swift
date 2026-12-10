@@ -11,11 +11,9 @@ struct SwimWatchApp: App {
         WindowGroup {
             RootView(model: model)
         }
+        // The catch-all `.appRefresh` task is deprecated in the watchOS 27 SDK; every refresh
+        // must be scheduled with an identifier (see RefreshID).
         .backgroundTask(.appRefresh(RefreshID.sync)) {
-            await background.handleRefresh()
-        }
-        .backgroundTask(.appRefresh) { _ in
-            // Unknown identifiers: just keep the refresh chain alive.
             await background.handleRefresh()
         }
     }
