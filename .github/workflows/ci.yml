@@ -16,22 +16,25 @@ permissions:
 env:
   XCODE_RANGE: "^27"
   SWIFTFORMAT_VERSION: "0.64.8"
+  SWIFTLINT_VERSION: "0.65.1"
 
 jobs:
   lint:
     name: Lint
-    runs-on: xcode-27
-    timeout-minutes: 15
+    runs-on: ubuntu-latest # linters don't need macOS; avoids the macOS runner queue
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Install SwiftFormat (pinned)
+      - name: Install pinned SwiftFormat and SwiftLint
         run: |
-          curl -sSL -o /tmp/swiftformat.zip \
-            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
-          unzip -q -o /tmp/swiftformat.zip -d /tmp/swiftformat
-          chmod +x /tmp/swiftformat/swiftformat
-      - run: brew install swiftlint
-      - run: /tmp/swiftformat/swiftformat --lint .
+          curl -sSL -o /tmp/sf.zip \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat_linux.zip"
+          curl -sSL -o /tmp/sl.zip \
+            "https://github.com/realm/SwiftLint/releases/download/${SWIFTLINT_VERSION}/swiftlint_linux_amd64.zip"
+          unzip -q -o /tmp/sf.zip -d /tmp/sf && unzip -q -o /tmp/sl.zip -d /tmp/sl
+          install -m 755 /tmp/sf/swiftformat_linux /usr/local/bin/swiftformat
+          install -m 755 /tmp/sl/swiftlint-static /usr/local/bin/swiftlint
+      - run: swiftformat --lint .
       - run: swiftlint --strict --reporter github-actions-logging
 
   packages:
